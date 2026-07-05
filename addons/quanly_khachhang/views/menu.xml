@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Root menu item (Top-level app entry) -->
+        <menuitem
+            id="menu_quanly_khachhang_root"
+            name="Quản lý Khách hàng"
+            sequence="3"
+            groups="nhan_su.group_btl_admin,nhan_su.group_btl_cskh"
+            web_icon="quanly_khachhang,static/description/icon.png"/>
+
+        <!-- Second-level category submenu -->
+        <!-- <menuitem
+            id="menu_quanly_khachhang_sub"
+            name="Nghiệp vụ CRM"
+            parent="menu_quanly_khachhang_root"
+            sequence="10"/> -->
+
+        <!-- Leaf action menu -->
+        <menuitem
+            id="menu_quanly_khachhang_list"
+            name="Danh sách khách hàng"
+            parent="menu_quanly_khachhang_root"
+            sequence="10"
+            action="action_quanly_khachhang"/>
+
+    </data>
+</odoo>

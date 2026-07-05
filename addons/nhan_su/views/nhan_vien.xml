@@ -19,6 +19,10 @@
                             <field name="que_quan"/>
                             <field name="email"/>
                             <field name="anh" widget="image"/>
+                            <field name="don_vi_id"/>
+                            <field name="chuc_vu_id"/>
+                            <field name="nhom_id"/>
+                            <field name="tai_khoan_id"/>
                         </group>
                         <notebook>
                             <page string="Danh sách lịch sử công tác">
@@ -28,6 +32,12 @@
                                 <field name="danh_sach_chung_chi_bang_cap_ids"/>
                             </page>
                         </notebook>
+                        <group string="Thống kê KPI">
+                            <field name="so_cong_viec_da_xong"/>
+                            <field name="so_cong_viec_chua_xong"/>
+                            <field name="ty_le_hoan_thanh" widget="percentage"/>
+                            <field name="tong_diem_kpi"/>
+                        </group>
                     </sheet>
                     
                 </form>
@@ -48,6 +58,14 @@
                     <field name="so_nguoi_bang_tuoi"/>
                     <field name="que_quan"/>
                     <field name="email"/>
+                    <field name="don_vi_id"/>
+                    <field name="chuc_vu_id"/>
+                    <field name="nhom_id"/>
+                    <field name="tai_khoan_id"/>
+                    <field name="so_cong_viec_da_xong"/>
+                    <field name="so_cong_viec_chua_xong"/>
+                    <field name="ty_le_hoan_thanh"/>
+                    <field name="tong_diem_kpi"/>
                 </tree>
             </field>
         </record>
@@ -72,6 +90,97 @@
             <field name="view_mode">tree,form</field>
             <field name="search_view_id" ref = "nhan_vien_search"/>
         </record>
+
+        <!-- DASHBOARD PROFILE VIEW -->
+        <record id="view_nhan_vien_profile_dashboard_form" model="ir.ui.view">
+            <field name="name">nhan_vien.profile.dashboard.v2</field>
+            <field name="model">nhan_vien</field>
+            <field name="arch" type="xml">
+                <form create="0" edit="0">
+                    <sheet>
+                        <div class="container bg-light p-3" style="border-radius: 10px;">
+                            <div class="row">
+                                <!-- Cột Trái: Profile & Liên lạc -->
+                                <div class="col-md-4">
+                                    <div class="card mb-3 shadow-sm" style="border-radius: 10px; border: none;">
+                                        <div class="card-body text-center">
+                                            <field name="anh" widget="image" class="oe_avatar mb-3" options="{'size': [120, 120]}"/>
+                                            <h2 class="font-weight-bold mt-2 text-primary">
+                                                <field name="ho_va_ten" readonly="1"/>
+                                            </h2>
+                                            <p class="text-muted mb-1">
+                                                <field name="chuc_vu_id" readonly="1"/>
+                                            </p>
+                                            <p class="font-weight-bold mb-3">
+                                                <field name="don_vi_id" readonly="1"/>
+                                            </p>
+                                            <hr/>
+                                            <div class="text-left mt-3">
+                                                <p class="mb-2"><i class="fa fa-envelope text-muted mr-2"></i> <field name="email" readonly="1"/></p>
+                                                <p class="mb-2"><i class="fa fa-phone text-muted mr-2"></i> <field name="so_dien_thoai" readonly="1"/></p>
+                                                <p class="mb-2"><i class="fa fa-birthday-cake text-muted mr-2"></i> <field name="ngay_sinh" readonly="1"/></p>
+                                                <p class="mb-0"><i class="fa fa-map-marker text-muted mr-2"></i> <field name="que_quan" readonly="1"/></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Cột Phải: Đánh giá Năng lực & KPI -->
+                                <div class="col-md-8">
+                                    <!-- Khối Tổng quan -->
+                                    <div class="card shadow-sm mb-3" style="border-radius: 10px; border: none;">
+                                        <div class="card-header bg-white font-weight-bold text-uppercase border-bottom-0 pt-4 pb-0">
+                                            <i class="fa fa-tasks text-primary mr-2"></i> Tổng quan Công việc
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row text-center">
+                                                <div class="col-md-6 border-right">
+                                                    <h1 class="text-success display-4 font-weight-bold mb-0">
+                                                        <field name="so_cong_viec_da_xong" readonly="1"/>
+                                                    </h1>
+                                                    <span class="text-muted text-uppercase" style="font-size: 0.9em;">Việc đã xong</span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h1 class="text-danger display-4 font-weight-bold mb-0">
+                                                        <field name="so_cong_viec_chua_xong" readonly="1"/>
+                                                    </h1>
+                                                    <span class="text-muted text-uppercase" style="font-size: 0.9em;">Việc chưa xong</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Khối Biểu đồ Đánh giá -->
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="card shadow-sm text-center" style="border-radius: 10px; border: none; height: 100%;">
+                                                <div class="card-header bg-white font-weight-bold text-uppercase border-bottom-0 pt-4 pb-0">
+                                                    Tỷ lệ Hoàn thành
+                                                </div>
+                                                <div class="card-body d-flex align-items-center justify-content-center">
+                                                    <field name="ty_le_hoan_thanh" widget="percentpie" nolabel="1" readonly="1"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card shadow-sm text-center bg-primary text-white" style="border-radius: 10px; border: none; height: 100%;">
+                                                <div class="card-header border-0 font-weight-bold text-uppercase pt-4 pb-0" style="background: transparent;">
+                                                    Điểm KPI Tích lũy
+                                                </div>
+                                                <div class="card-body d-flex flex-column justify-content-center">
+                                                    <h1 class="display-3 font-weight-bold mb-0 text-white">
+                                                        <field name="tong_diem_kpi" readonly="1"/>
+                                                    </h1>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
     </data>
 </odoo>
         

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- ============================================================
+             RECORD RULE cho model nhan_vien
+             Mục đích: Cho phép nhóm CSKH và Kỹ thuật đọc hồ sơ CỦA CHÍNH HỌ
+             (Cần thiết để menu "Thông tin cá nhân" hoạt động mà không báo Access Error)
+        ============================================================ -->
+
+        <!--
+            Rule — Trưởng phòng (CSKH): được đọc toàn bộ hồ sơ nhân viên.
+            Domain: [(1, '=', 1)] → không giới hạn.
+            Cần thiết để dropdown "Người thực hiện" hiển thị đầy đủ khi phân công công việc.
+        -->
+        <record id="rule_nhan_vien_cskh_doc_ho_so_ban_than" model="ir.rule">
+            <field name="name">Nhân sự: Trưởng phòng đọc toàn bộ hồ sơ nhân viên</field>
+            <field name="model_id" ref="model_nhan_vien"/>
+            <field name="groups" eval="[(4, ref('nhan_su.group_btl_cskh'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!--
+            Rule — Nhân viên Kỹ thuật: chỉ được đọc hồ sơ của chính mình.
+            Domain: tai_khoan_id == user hiện tại
+            Chỉ cấp perm_read, không cấp write/create/unlink.
+        -->
+        <record id="rule_nhan_vien_kythuat_doc_ho_so_ban_than" model="ir.rule">
+            <field name="name">Nhân sự: Kỹ thuật chỉ đọc hồ sơ bản thân</field>
+            <field name="model_id" ref="model_nhan_vien"/>
+            <field name="groups" eval="[(4, ref('nhan_su.group_btl_kythuat'))]"/>
+            <field name="domain_force">[('tai_khoan_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!--
+            Rule — Quản trị viên Admin: được đọc toàn bộ hồ sơ nhân sự không giới hạn.
+            Domain: [(1, '=', 1)] → luôn True
+        -->
+        <record id="rule_nhan_vien_admin_doc_tat_ca" model="ir.rule">
+            <field name="name">Nhân sự: Admin xem toàn bộ hồ sơ</field>
+            <field name="model_id" ref="model_nhan_vien"/>
+            <field name="groups" eval="[(4, ref('nhan_su.group_btl_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

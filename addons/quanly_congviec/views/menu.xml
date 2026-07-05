@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Root menu item (Top-level app entry) -->
+        <menuitem
+            id="menu_quanly_congviec_root"
+            name="Quản lý Công việc"
+            sequence="4"
+            groups="nhan_su.group_btl_admin,nhan_su.group_btl_cskh,nhan_su.group_btl_kythuat"/>
+
+        <!-- ==============================================
+             VIỆC CỦA TÔI (SẮP TỚI HẠN)
+             ============================================== -->
+        <record id="action_my_upcoming_tasks" model="ir.actions.act_window">
+            <field name="name">Việc của tôi (Sắp tới hạn)</field>
+            <field name="res_model">quanly_congviec</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="domain">[('nhanvien_id.tai_khoan_id', '=', uid), ('state', '!=', 'done')]</field>
+        </record>
+
+        <menuitem
+            id="menu_my_upcoming_tasks"
+            name="Việc của tôi (Sắp tới hạn)"
+            parent="menu_quanly_congviec_root"
+            action="action_my_upcoming_tasks"
+            sequence="1"
+            groups="nhan_su.group_btl_cskh,nhan_su.group_btl_kythuat"/>
+
+        <!-- ==============================================
+             MENU DANH SÁCH CÔNG VIỆC (Sequence 5 - Nằm trước)
+             ============================================== -->
+        <menuitem
+            id="menu_quanly_congviec_danhsach_sub"
+            name="Danh sách công việc"
+            parent="menu_quanly_congviec_root"
+            action="action_quanly_congviec_list"
+            sequence="5"/>
+
+        <!-- <menuitem
+            id="menu_quanly_congviec_danhsach_leaf"
+            name="Tất cả công việc"
+            parent="menu_quanly_congviec_danhsach_sub"
+            action="action_quanly_congviec_list"
+            sequence="1"/> -->
+
+        <!-- ==============================================
+             MENU TIẾN ĐỘ & TASK (Sequence 10 - Nằm sau)
+             ============================================== -->
+        <menuitem
+            id="menu_quanly_congviec_sub"
+            name="Tiến độ &amp; Task"
+            parent="menu_quanly_congviec_root"
+            action="action_quanly_congviec"
+            sequence="10"/>
+
+        <!-- Leaf action menu cho Kanban -->
+        <!-- <menuitem
+            id="menu_quanly_congviec_kanban_leaf"
+            name="Bảng tiến độ"
+            parent="menu_quanly_congviec_sub"
+            sequence="1"
+            action="action_quanly_congviec"/> -->
+
+        <!-- =========================================================
+             WINDOW ACTION: TỔNG HỢP CÔNG VIỆC DỰ ÁN
+        ========================================================= -->
+        <record id="action_tonghop_congviec_duan" model="ir.actions.act_window">
+            <field name="name">Tổng hợp Công việc Dự án</field>
+            <field name="res_model">quanly_congviec</field>
+            <field name="view_mode">tree,form,kanban</field>
+            <field name="context">{'group_by': 'khachhang_id'}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Chưa có công việc nào!
+                </p>
+                <p>
+                    Hệ thống sẽ tự động tổng hợp và gom nhóm các công việc theo từng Khách hàng tại đây.
+                </p>
+            </field>
+        </record>
+
+        <!-- =========================================================
+             MENU ITEM: TỔNG HỢP CÔNG VIỆC
+        ========================================================= -->
+        <menuitem id="menu_tonghop_congviec_duan"
+                  name="Tổng hợp Công việc"
+                  parent="quanly_khachhang.menu_quanly_khachhang_root" 
+                  action="action_tonghop_congviec_duan"
+                  sequence="20"/>
+
+    </data>
+</odoo>

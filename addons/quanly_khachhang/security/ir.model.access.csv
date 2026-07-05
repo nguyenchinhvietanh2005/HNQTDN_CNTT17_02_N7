@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_quanly_khachhang_user,quanly_khachhang.quanly_khachhang.user,model_quanly_khachhang,base.group_user,1,1,1,1
+access_quanly_khachhang_cskh,quanly_khachhang.quanly_khachhang.cskh,model_quanly_khachhang,nhan_su.group_btl_cskh,1,1,1,1

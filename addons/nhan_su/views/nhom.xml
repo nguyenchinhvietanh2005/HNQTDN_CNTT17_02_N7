@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_nhan_su_nhom_form" model="ir.ui.view">
+            <field name="name">nhan_su.nhom.form</field>
+            <field name="model">nhan_su.nhom</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group string="Thông tin Đội nhóm">
+                            <field name="ma_nhom"/>
+                            <field name="name"/>
+                        </group>
+                        <notebook>
+                            <page string="Danh sách thành viên">
+                                <field name="nhanvien_ids" readonly="1">
+                                    <tree>
+                                        <field name="ho_va_ten" string="Họ và tên"/>
+                                        <field name="chuc_vu_id" string="Chức vụ"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_nhan_su_nhom_tree" model="ir.ui.view">
+            <field name="name">nhan_su.nhom.tree</field>
+            <field name="model">nhan_su.nhom</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="ma_nhom"/>
+                    <field name="name"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_danh_muc_nhom" model="ir.actions.act_window">
+            <field name="name">Danh mục Đội nhóm</field>
+            <field name="res_model">nhan_su.nhom</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Chưa có đội nhóm nào. Hãy tạo nhóm đầu tiên!
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             FORM VIEW
+        ============================================================ -->
+        <record id="view_quanly_congviec_form" model="ir.ui.view">
+            <field name="name">quanly_congviec.form</field>
+            <field name="model">quanly_congviec</field>
+            <field name="arch" type="xml">
+                <form string="Công việc / Task">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="ma_cong_viec" class="oe_edit_only"/>
+                            <h2>
+                                <field name="ma_cong_viec" readonly="1"/>
+                            </h2>
+                            <h1>
+                                <field name="name" placeholder="Nhập tên đầu việc..."/>
+                            </h1>
+                        </div>
+
+                        <group col="2">
+                            <group string="Thông tin công việc">
+                                <field name="state"/>
+                                <field name="deadline"/>
+                                <field name="ngay_hoan_thanh_thuc_te"/>
+                                <field name="diem_kpi" widget="float"/>
+                            </group>
+                            <group string="Phân công">
+                                <field name="nhanvien_id"/>
+                                <field name="khachhang_id"/>
+                                <field name="bo_phan_ho_tro_id"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Mô tả chi tiết">
+                                <field name="description"
+                                       placeholder="Nhập mô tả chi tiết công việc..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             TREE VIEW
+        ============================================================ -->
+        <record id="view_quanly_congviec_tree" model="ir.ui.view">
+            <field name="name">quanly_congviec.tree</field>
+            <field name="model">quanly_congviec</field>
+            <field name="arch" type="xml">
+                <tree string="Danh sách Công việc"
+                      decoration-success="trangthai_duan == 'done' or state == 'done'"
+                      decoration-danger="trangthai_duan == 'cancel' or state == 'cancel'"
+                      decoration-info="trangthai_duan == 'draft'">
+                    <field name="ma_cong_viec"/>
+                    <field name="name"/>
+                    <field name="khachhang_id"/>
+                    <field name="trangthai_duan" widget="badge"
+                           decoration-success="trangthai_duan == 'done'"
+                           decoration-danger="trangthai_duan == 'cancel'"/>
+                    <field name="nhanvien_id"/>
+                    <field name="bo_phan_ho_tro_id"/>
+                    <field name="deadline"/>
+                    <field name="write_date" string="Thời gian cập nhật" widget="datetime"/>
+                    <field name="state"/>
+                    <field name="diem_kpi"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             KANBAN VIEW (Admin kéo thả phân công)
+        ============================================================ -->
+        <record id="view_quanly_congviec_kanban" model="ir.ui.view">
+            <field name="name">quanly_congviec.kanban</field>
+            <field name="model">quanly_congviec</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="state" quick_create="false">
+                    <field name="ma_cong_viec"/>
+                    <field name="name"/>
+                    <field name="khachhang_id"/>
+                    <field name="nhanvien_id"/>
+                    <field name="bo_phan_ho_tro_id"/>
+                    <field name="deadline"/>
+                    <field name="state"/>
+                    <field name="diem_kpi"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_record">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_title">
+                                        <strong>
+                                            <field name="name"/>
+                                        </strong>
+                                        <div class="text-muted">
+                                            <field name="ma_cong_viec"/>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <div t-if="record.khachhang_id.value">
+                                            <i class="fa fa-user-o"/> <field name="khachhang_id"/>
+                                        </div>
+                                        <div t-if="record.nhanvien_id.value">
+                                            <i class="fa fa-id-badge"/> <field name="nhanvien_id"/>
+                                        </div>
+                                        <div t-if="record.bo_phan_ho_tro_id.value">
+                                            <i class="fa fa-building-o"/> <field name="bo_phan_ho_tro_id"/>
+                                        </div>
+                                        <div t-if="record.deadline.value">
+                                            <i class="fa fa-calendar"/> Hạn: <field name="deadline"/>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_bottom">
+                                        <div class="oe_kanban_bottom_left">
+                                            <span t-if="record.diem_kpi.value > 0"
+                                                  class="badge badge-success">
+                                                KPI: <t t-esc="record.diem_kpi.value"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             SEARCH VIEW
+        ============================================================ -->
+        <record id="view_quanly_congviec_search" model="ir.ui.view">
+            <field name="name">quanly_congviec.search</field>
+            <field name="model">quanly_congviec</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm Công việc">
+                    <field name="name" string="Tên đầu việc"/>
+                    <field name="nhanvien_id" string="Người thực hiện"/>
+                    <field name="khachhang_id" string="Khách hàng"/>
+                    <field name="bo_phan_ho_tro_id" string="Bộ phận hỗ trợ"/>
+                    <separator/>
+                    <filter name="filter_todo"    string="Chờ làm"          domain="[('state','=','todo')]"/>
+                    <filter name="filter_doing"   string="Đang thực hiện"   domain="[('state','=','doing')]"/>
+                    <filter name="filter_pending" string="Chờ phản hồi"     domain="[('state','=','pending')]"/>
+                    <filter name="filter_done"    string="Đã hoàn thành"    domain="[('state','=','done')]"/>
+                    <separator/>
+                    <filter name="filter_no_assignee" string="Chưa có người thực hiện" domain="[('nhanvien_id','=',False)]"/>
+                    <group expand="0" string="Nhóm theo">
+                        <filter name="group_by_state"      string="Trạng thái"       context="{'group_by': 'state'}"/>
+                        <filter name="group_by_nhanvien"   string="Người thực hiện"  context="{'group_by': 'nhanvien_id'}"/>
+                        <filter name="group_by_khachhang"  string="Khách hàng"       context="{'group_by': 'khachhang_id'}"/>
+                        <filter name="group_by_bo_phan"    string="Bộ phận hỗ trợ"   context="{'group_by': 'bo_phan_ho_tro_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             WINDOW ACTION 1 (Tiến độ & Task - Kanban)
+        ============================================================ -->
+        <record id="action_quanly_congviec" model="ir.actions.act_window">
+            <field name="name">Tiến độ công việc</field>
+            <field name="res_model">quanly_congviec</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="search_view_id" ref="view_quanly_congviec_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Chưa có công việc nào. Hãy tạo đầu việc đầu tiên!
+                </p>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             WINDOW ACTION 2 (Danh sách công việc - Tree)
+        ============================================================ -->
+        <record id="action_quanly_congviec_list" model="ir.actions.act_window">
+            <field name="name">Danh sách công việc</field>
+            <field name="res_model">quanly_congviec</field>
+            <field name="view_mode">tree,kanban,form</field>
+            <field name="search_view_id" ref="view_quanly_congviec_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Chưa có công việc nào. Hãy tạo đầu việc đầu tiên!
+                </p>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             INHERIT VIEW — Bơm ngược Khu vực C vào Form View của Khách hàng
+             Kỹ thuật: quanly_congviec được load SAU quanly_khachhang (do depends),
+             nên có thể kế thừa view của module cha một cách an toàn.
+        ============================================================ -->
+        <record id="view_khachhang_form_inherit_congviec" model="ir.ui.view">
+            <field name="name">quanly_khachhang.form.inherit.congviec</field>
+            <field name="model">quanly_khachhang</field>
+            <field name="inherit_id" ref="quanly_khachhang.view_quanly_khachhang_form"/>
+            <field name="arch" type="xml">
+                <!-- Chèn notebook vào bên trong <sheet>, sau Khu vực B -->
+                <xpath expr="//sheet" position="inside">
+                    <notebook>
+                        <page string="Nhật ký tương tác (Khu vực C)">
+                            <field name="congviec_ids" readonly="1">
+                                <tree string="Nhật ký tương tác"
+                                      decoration-muted="state == 'done'"
+                                      decoration-warning="state == 'todo'"
+                                      decoration-info="state == 'doing'"
+                                      decoration-primary="state == 'pending'">
+                                    <field name="create_date" string="Ngày tạo"/>
+                                    <field name="name" string="Hành động / Tên việc"/>
+                                    <field name="nhanvien_id" string="Người thực hiện"/>
+                                    <field name="state" string="Trạng thái việc"/>
+                                    <field name="diem_kpi" string="Điểm KPI"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

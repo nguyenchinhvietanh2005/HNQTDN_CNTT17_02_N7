@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_btl" model="ir.module.category">
+            <field name="name">Phân quyền BTL</field>
+        </record>
+
+        <record id="group_btl_kythuat" model="res.groups">
+            <field name="name">Nhân viên</field>
+            <field name="category_id" ref="nhan_su.module_category_btl"/>
+        </record>
+
+        <record id="group_btl_cskh" model="res.groups">
+            <field name="name">Trưởng phòng</field>
+            <field name="category_id" ref="nhan_su.module_category_btl"/>
+        </record>
+
+        <record id="group_btl_admin" model="res.groups">
+            <field name="name">Quản trị viên (Admin)</field>
+            <field name="category_id" ref="nhan_su.module_category_btl"/>
+            <field name="implied_ids" eval="[(4, ref('group_btl_kythuat')), (4, ref('group_btl_cskh'))]"/>
+        </record>
+    </data>
+</odoo>

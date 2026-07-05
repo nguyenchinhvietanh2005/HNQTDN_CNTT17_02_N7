@@ -1,0 +1,151 @@
+================================================================
+BÁO CÁO ĐÁNH GIÁ HỆ THỐNG ODOO & MODULE NHÂN SỰ
+Ngày tạo: 26/06/2026
+Phiên bản Odoo: 15.0
+Người đánh giá: AI Architect Agent
+================================================================
+
+I. TỔNG QUAN HỆ THỐNG ODOO HIỆN TẠI
+   1.1 Danh sách module tùy chỉnh phát hiện được
+   - nhan_su
+   - quan_ly_van_ban
+
+   1.2 Cấu trúc tổng thể workspace
+   Workspace chứa cấu trúc dự án Odoo tiêu chuẩn phiên bản 15.0:
+   - addons/: Chứa các module tùy chỉnh cùng một số add-on từ bên thứ ba (như auto_backup, muk_web_theme).
+   - odoo/: Core framework của Odoo.
+   - setup/, debian/, doc/, docs/: Các thư mục phục vụ đóng gói cài đặt, kiểm thử và tài liệu.
+   - odoo.conf: Tệp cấu hình phân hệ hệ thống Odoo chạy trên máy chủ.
+   - odoo-bin, odoo-bin.py: File khởi chạy dịch vụ Odoo.
+
+   1.3 Mức độ tùy chỉnh so với Odoo vanilla
+   Hệ thống Odoo hiện tại chủ yếu sử dụng các tính năng cơ bản của Odoo 15.0 vanilla. Các tùy chỉnh được thực hiện hoàn toàn dưới dạng các module độc lập (nhan_su và quan_ly_van_ban) mà không can thiệp trực tiếp vào nhân hệ thống (core) Odoo. Tuy nhiên, hai module này tự thiết kế lại các bảng dữ liệu từ đầu thay vì kế thừa các thực thể (models) chuẩn của Odoo như hr.employee, hr.department, hr.job, điều này làm giảm tính tích hợp và đồng bộ đặc trưng của hệ sinh thái Odoo.
+
+II. ĐÁNH GIÁ MODULE 'nhan_su'
+   2.1 Cấu trúc file & kiến trúc tổng thể
+   Module 'nhan_su' có cấu trúc như sau:
+   - File cấu hình và khởi tạo: __manifest__.py, __init__.py
+   - Models (models/):
+     + nhan_vien.py
+     + don_vi.py
+     + chuc_vu.py
+     + lich_su_cong_tac.py
+     + chung_chi_bang_cap.py
+     + danh_sach_chung_chi_bang_cap.py
+   - Controllers (controllers/): controllers.py (hiện đang chứa code mẫu được comment)
+   - Views (views/):
+     + menu.xml
+     + nhan_vien.xml
+     + don_vi.xml
+     + chuc_vu.xml
+     + lich_su_cong_tac.xml
+     + chung_chi_bang_cap.xml
+     + danh_sach_chung_chi_bang_cap.xml
+   - Security (security/): ir.model.access.csv
+
+   2.2 Danh sách models & fields chi tiết (dạng bảng ASCII)
+   +----------------------------------------------------------------------------------------------------+
+   | Model Name & Technical Name     | Field Technical Name               | Type      | Attributes      |
+   +----------------------------------------------------------------------------------------------------+
+   | Nhân viên                       | ma_dinh_danh                       | Char      | required=True   |
+   | (nhan_vien)                     | ho_ten_dem                         | Char      | required=True   |
+   |                                 | ten                                | Char      | required=True   |
+   |                                 | ho_va_ten                          | Char      | compute, store  |
+   |                                 | ngay_sinh                          | Date      |                 |
+   |                                 | que_quan                           | Char      |                 |
+   |                                 | email                              | Char      |                 |
+   |                                 | so_dien_thoai                      | Char      |                 |
+   |                                 | lich_su_cong_tac_ids               | One2many  |                 |
+   |                                 | tuoi                               | Integer   | compute, store  |
+   |                                 | anh                                | Binary    |                 |
+   |                                 | danh_sach_chung_chi_bang_cap_ids   | One2many  |                 |
+   |                                 | so_nguoi_bang_tuoi                 | Integer   | compute, store  |
+   +----------------------------------------------------------------------------------------------------+
+   | Lịch sử công tác                | chuc_vu_id                         | Many2one  |                 |
+   | (lich_su_cong_tac)              | don_vi_id                          | Many2one  |                 |
+   |                                 | loai_chuc_vu                       | Selection | default="Chính" |
+   |                                 | nhan_vien_id                       | Many2one  |                 |
+   +----------------------------------------------------------------------------------------------------+
+   | Chức vụ                         | ma_chuc_vu                         | Char      | required=True   |
+   | (chuc_vu)                       | ten_chuc_vu                        | Char      | required=True   |
+   +----------------------------------------------------------------------------------------------------+
+   | Đơn vị                          | ma_don_vi                          | Char      | required=True   |
+   | (don_vi)                        | ten_don_vi                         | Char      | required=True   |
+   +----------------------------------------------------------------------------------------------------+
+   | Chứng chỉ bằng cấp              | ma_chung_chi_bang_cap              | Char      | required=True   |
+   | (chung_chi_bang_cap)            | ten_chung_chi_bang_cap             | Char      | required=True   |
+   +----------------------------------------------------------------------------------------------------+
+   | Danh sách chứng chỉ bằng cấp    | chung_chi_bang_cap_id              | Many2one  | required=True   |
+   | (danh_sach_chung_chi_bang_cap)  | nhan_vien_id                       | Many2one  | required=True   |
+   |                                 | ghi_chu                            | Char      |                 |
+   |                                 | ma_dinh_danh                       | Char      | related         |
+   |                                 | tuoi                               | Integer   | related         |
+   +----------------------------------------------------------------------------------------------------+
+
+   2.3 Phân tích business logic
+   - Ràng buộc: Mã định danh nhân viên `ma_dinh_danh` là bắt buộc và được thiết kế độc bản (nhưng lỗi cú pháp khiến tính năng unique chưa hoạt động).
+   - Tự động hóa: Cơ chế `onchange` tự động điền giá trị gợi ý cho `ma_dinh_danh` bằng chữ thường dạng viết tắt của họ đệm nối liền với tên.
+   - Tính toán động: Tính toán tuổi nhân viên tự động từ ngày sinh và tổng hợp số lượng nhân viên khác có cùng độ tuổi.
+   - Kiểm tra dữ liệu: Ràng buộc kiểm tra độ tuổi nhân viên trước khi lưu, đảm bảo người lao động phải từ 18 tuổi trở lên.
+
+III. ƯU ĐIỂM (STRENGTHS)
+   ✔ Tuân thủ kiến trúc thư mục module Odoo chuẩn giúp hệ thống dễ tải và nhận diện cấu trúc file cấu hình (file: `addons/nhan_su/__manifest__.py`).
+   ✔ Đã định nghĩa đầy đủ cấu hình bảo mật cơ bản `ir.model.access.csv` giúp khai báo quyền truy cập các mô hình dữ liệu cho nhóm người dùng hệ thống (file: `addons/nhan_su/security/ir.model.access.csv`).
+   ✔ Thiết kế chia tách trường dữ liệu họ tên đệm (`ho_ten_dem`) và tên riêng (`ten`) rõ ràng giúp chuẩn hóa họ tên thông qua trường tính toán `ho_va_ten` (file: `addons/nhan_su/models/nhan_vien.py`, dòng 53-56).
+   ✔ Đầy đủ các file view giao diện XML cho từng mô hình đảm bảo người dùng có thể thực hiện thao tác cơ bản trên UI Odoo (thư mục: `addons/nhan_su/views/`).
+   ✔ Sử dụng cơ chế `onchange` tiện ích cải thiện trải nghiệm người dùng bằng cách tự động sinh gợi ý mã định danh khi nhập tên (file: `addons/nhan_su/models/nhan_vien.py`, dòng 61-66).
+
+IV. NHƯỢC ĐIỂM & RỦI RO (WEAKNESSES & RISKS)
+   ✘ LỖI NGHIÊM TRỌNG - SAI TÊN PHƯƠNG THỨC COMPUTE: Trong file `addons/nhan_su/models/nhan_vien.py` (dòng 32-35), trường `so_nguoi_bang_tuoi` khai báo `compute="so_nguoi_bang_tuoi"`, tuy nhiên tên phương thức thực tế được viết là `_compute_so_nguoi_bang_tuoi` (dòng 38). Điều này sẽ dẫn đến lỗi hệ thống không thể tải được module hoặc lỗi Runtime khi truy cập bản ghi nhân viên. [Mức độ nghiêm trọng: CAO]
+   ✘ LỖI THIẾT KẾ TRƯỜNG COMPUTE KHÔNG GÁN GIÁ TRỊ: Trong `addons/nhan_su/models/nhan_vien.py` các hàm compute `_compute_so_nguoi_bang_tuoi` (dòng 38-47) và `_compute_tuoi` (dòng 68-73) không thực hiện gán giá trị cho trường khi điều kiện `if record.tuoi` hoặc `if record.ngay_sinh` không thỏa mãn. Trong Odoo, tất cả các bản ghi trong vòng lặp của hàm compute phải được gán giá trị để tránh lỗi bộ nhớ cache (KeyError hoặc giá trị rác). [Mức độ nghiêm trọng: CAO]
+   ✘ LỖI CHÍNH TẢ RÀNG BUỘC SQL: Trong `addons/nhan_su/models/nhan_vien.py` (dòng 48), biến khai báo ràng buộc SQL bị viết sai chính tả thành `_sql_constrains` thay vì `_sql_constraints`. Điều này khiến Odoo bỏ qua hoàn toàn các ràng buộc này và cơ sở dữ liệu sẽ không tạo khóa unique cho trường `ma_dinh_danh`, dẫn tới nguy cơ trùng lặp dữ liệu nghiêm trọng. [Mức độ nghiêm trọng: CAO]
+   ✘ LỖI HIỆU NĂNG N+1 QUERY: Trong hàm `_compute_so_nguoi_bang_tuoi` (file `addons/nhan_su/models/nhan_vien.py`, dòng 41-46), câu lệnh `search()` được gọi bên trong vòng lặp `for record in self`. Khi hiển thị danh sách nhân viên, Odoo sẽ chạy truy vấn SQL riêng lẻ cho từng nhân viên, gây quá tải cơ sở dữ liệu nếu số lượng nhân viên lớn. [Mức độ nghiêm trọng: CAO]
+   ✘ SAI LỆCH LOGIC CỦA TRƯỜNG COMPUTE CÓ STORE=TRUE: Trường `tuoi` và `so_nguoi_bang_tuoi` được khai báo `store=True`. Do `tuoi` được tính dựa trên hiệu số năm hiện tại (`date.today().year`) và năm sinh, giá trị tuổi trong database sẽ không bao giờ tự động cập nhật qua mỗi năm trừ khi người dùng sửa trường `ngay_sinh` của nhân viên đó. Điều này dẫn tới sai lệch dữ liệu tuổi theo thời gian thực. [Mức độ nghiêm trọng: TRUNG BÌNH]
+   ✘ RÀNG BUỘC TUỔI GÂY LỖI KHI KHÔNG NHẬP NGÀY SINH: Ràng buộc `@api.constrains('tuoi')` (file `addons/nhan_su/models/nhan_vien.py`, dòng 75-79) chặn các bản ghi có tuổi dưới 18. Tuy nhiên, trường `ngay_sinh` không bắt buộc nhập. Khi không có ngày sinh, `tuoi` sẽ không được gán (hoặc bằng 0), dẫn đến việc kích hoạt ràng buộc này và chặn tạo nhân viên mới. [Mức độ nghiêm trọng: TRUNG BÌNH]
+   ✘ THIẾU TRƯỜNG DỮ LIỆU THỜI GIAN TRONG LỊCH SỬ CÔNG TÁC: Model `lich_su_cong_tac` (file `addons/nhan_su/models/lich_su_cong_tac.py`) chỉ lưu chức vụ, đơn vị mà hoàn toàn thiếu đi các trường ngày bắt đầu (`ngay_bat_dau`), ngày kết thúc (`ngay_ket_thuc`) hay trạng thái hoạt động. Đây là thiếu sót cơ bản khiến bảng này không thể thể hiện được đúng bản chất "lịch sử" công tác. [Mức độ nghiêm trọng: TRUNG BÌNH]
+   ✘ ĐẶT TÊN TRƯỜNG VÀ GIÁ TRỊ KEY DẠNG TIẾNG VIỆT: Tên các mô hình, trường dữ liệu đặt bằng tiếng Việt không dấu (ví dụ: `nhan_vien`, `tuoi`, `anh`), và các giá trị Key trong Selection fields sử dụng tiếng Việt có dấu (file `addons/nhan_su/models/lich_su_cong_tac.py`, dòng 12-13: `("Chính", "Chính")`, `("Kiêm nhiệm", "Kiêm nhiệm")`). Đây là điều tối kỵ trong Odoo vì gây khó khăn khi viết code, truy vấn API và không hỗ trợ dịch đa ngôn ngữ. [Mức độ nghiêm trọng: TRUNG BÌNH]
+   ✘ THẤT LẠC FILE DEMO CẤU HÌNH TRONG MANIFEST: Trong file `__manifest__.py` (dòng 38) có định nghĩa file demo `demo/demo.xml`, nhưng thực tế thư mục `demo/` không tồn tại trong module `nhan_su`. Nếu hệ thống khởi chạy với chế độ `--init` và có cài đặt dữ liệu mẫu (demo data), Odoo sẽ gặp lỗi crash do không tìm thấy file này. [Mức độ nghiêm trọng: TRUNG BÌNH]
+   ✘ THIẾU CÁC KHAI BÁO BẮT BUỘC TRÊN MODEL: Bảng `lich_su_cong_tac` và `danh_sach_chung_chi_bang_cap` thiếu khai báo `_rec_name`, dẫn tới việc các liên kết Many2one hiển thị mặc định dưới dạng tên class kèm ID (ví dụ: `lich_su_cong_tac,1`), gây trải nghiệm UX rất tệ cho người dùng. [Mức độ nghiêm trọng: THẤP]
+   ✘ MENU SEQUENCE TRÙNG LẶP & CỨNG NHẮC: Trong `addons/nhan_su/views/menu.xml`, các menu có sequence trùng lặp (ví dụ `menu_nhan_vien` và `menu_danh_muc_chung` cùng có sequence="1", `menu_lich_su_cong_tac` và `menu_danh_sach_chung_chi_bang_cap` cùng có sequence="4"). Việc này làm thứ tự menu hiển thị không thể kiểm soát chính xác. [Mức độ nghiêm trọng: THẤP]
+   ✘ THIẾT KẾ FORM VIEW VÀ LIST VIEW CHƯA TỐI ƯU UX:
+     + List view hiển thị quá nhiều cột thông tin không quan trọng mà không có thuộc tính `optional="hide"` (file: `addons/nhan_su/views/nhan_vien.xml`, dòng 41-51).
+     + Ảnh nhân viên được đưa vào nhóm 4 cột chung làm méo mó giao diện thay vì đặt riêng biệt bằng class `oe_avatar` (file: `addons/nhan_su/views/nhan_vien.xml`, dòng 21).
+     + Tiêu đề form view dùng style CSS cứng `style="font-size:25px"` thay vì các class chuẩn `oe_title` hoặc các thẻ heading chuẩn. [Mức độ nghiêm trọng: THẤP]
+
+V. LỖ HỔNG BẢO MẬT & PHÂN QUYỀN
+   - PHÂN QUYỀN QUÁ RỘNG: File phân quyền `addons/nhan_su/security/ir.model.access.csv` cấp toàn quyền Đọc, Ghi, Tạo, Xóa (1,1,1,1) đối với tất cả các thông tin nhân sự nhạy cảm cho nhóm người dùng thông thường (`base.group_user`). Bất kỳ tài khoản nhân viên nào cũng có quyền xóa sạch danh sách nhân sự hoặc sửa đổi hồ sơ của đồng nghiệp và quản lý cấp cao.
+   - THIẾU CÁC NHÓM QUYỀN CHUYÊN BIỆT: Module không định nghĩa các nhóm quyền riêng biệt (ví dụ: Nhóm Nhân viên - chỉ xem hồ sơ cá nhân; Nhóm Trưởng phòng - xem và duyệt hồ sơ phòng ban; Nhóm Quản trị Nhân sự - toàn quyền quản lý).
+   - THIẾU RECORD RULES (RÀNG BUỘC BẢN GHI): Không có bất kỳ dòng cấu hình `ir.rule` nào được thiết lập. Người dùng đăng nhập có thể truy cập toàn bộ dữ liệu nhân sự của công ty mà không bị giới hạn trong phạm vi thông tin cá nhân của họ.
+
+VI. KHUYẾN NGHỊ CẢI THIỆN (PRIORITIZED)
+   [P1 - Critical]
+   - Sửa lỗi đặt tên phương thức compute `_compute_so_nguoi_bang_tuoi` để khớp với khai báo `compute="so_nguoi_bang_tuoi"` (hoặc đổi thuộc tính compute thành `_compute_so_nguoi_bang_tuoi`).
+   - Sửa lỗi chính tả `_sql_constrains` thành `_sql_constraints` để đảm bảo cơ sở dữ liệu thực thi ràng buộc duy nhất cho `ma_dinh_danh`.
+   - Bổ sung gán giá trị mặc định cho trường compute (`tuoi = 0`, `so_nguoi_bang_tuoi = 0`) khi các điều kiện `if` không thỏa mãn.
+   - Sửa lỗi truy vấn N+1 trong `_compute_so_nguoi_bang_tuoi` bằng cách sử dụng `read_group` gom nhóm theo tuổi hoặc tính toán động qua cache tối ưu thay vì search trong vòng lặp.
+   - Định nghĩa lại các nhóm phân quyền (HR Manager, HR User) và thu hồi quyền CRUD của nhóm `base.group_user` trên file `ir.model.access.csv`. Thiết lập `ir.rule` để nhân viên bình thường chỉ được phép đọc thông tin cá nhân của chính mình.
+
+   [P2 - Important]
+   - Chuyển trường `tuoi` và `so_nguoi_bang_tuoi` thành `store=False` để tính toán thời gian thực khi hiển thị, tránh lưu trữ cứng gây sai lệch dữ liệu theo năm. Hoặc viết thêm Cron Job quét cập nhật định kỳ.
+   - Kế thừa lại các model chuẩn của Odoo như `hr.employee` (thay vì viết `nhan_vien`), `hr.department` (thay vì `don_vi`), `hr.job` (thay vì `chuc_vu`) để tận dụng toàn bộ hệ sinh thái của Odoo (Leaves, Payroll, Attendance).
+   - Đổi tên mô hình và tên trường sang tiếng Anh chuẩn để dễ dàng bảo trì và tích hợp (ví dụ: `ho_va_ten` -> `name`, `ngay_sinh` -> `birthday`).
+   - Bổ sung các trường thời gian (`date_from`, `date_to`) cho model `lich_su_cong_tac` để phản ánh đúng lịch sử công tác.
+
+   [P3 - Nice to have]
+   - Tối ưu hóa UI/UX: Sử dụng class `oe_avatar` cho trường ảnh nhân viên, căn chỉnh lại độ rộng cột trong list view, bổ sung thuộc tính `optional="hide"` cho các cột ít quan trọng.
+   - Thêm Kanban view cho mô hình `nhan_vien` để hiển thị danh thiếp trực quan.
+   - Kế thừa thêm `mail.thread` và `mail.activity.mixin` để bổ sung tính năng trao đổi thảo luận (Chatter) và theo dõi hoạt động ở cuối form view nhân viên.
+   - Dọn dẹp/xóa bỏ khai báo file demo không tồn tại `demo/demo.xml` trong file `__manifest__.py`.
+
+VII. ĐIỂM SỐ TỔNG THỂ
+   Kiến trúc Model    : 3/10
+   Chất lượng Logic   : 2/10
+   Thiết kế View/UX   : 4/10
+   Bảo mật            : 2/10
+   Tuân thủ Odoo 15   : 3/10
+   ──────────────────────────
+   TỔNG ĐIỂM          : 14/50
+
+================================================================
+END OF REPORT
+================================================================

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             FORM VIEW — tổ chức thành 3 khu vực rõ ràng
+        ============================================================ -->
+        <record id="view_quanly_khachhang_form" model="ir.ui.view">
+            <field name="name">quanly_khachhang.form</field>
+            <field name="model">quanly_khachhang</field>
+            <field name="arch" type="xml">
+                <form string="Khách hàng / Cơ hội">
+
+                    <!-- StatusBar: state (workflow dự án) + status (giai đoạn CRM) -->
+                    <header>
+                        <!-- Thanh trạng thái cho phép click để chuyển đổi -->
+                        <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                    </header>
+
+                    <sheet>
+                        <!-- ── KHU VỰC A: Thông tin chung ── -->
+                        <div class="oe_title">
+                            <label for="ma_khach_hang" class="oe_edit_only"/>
+                            <h2>
+                                <field name="ma_khach_hang" readonly="1"/>
+                            </h2>
+                            <h1>
+                                <field name="name" placeholder="Tên khách hàng hoặc cơ hội..."/>
+                            </h1>
+                        </div>
+
+                        <group col="2" string="Khu vực A: Thông tin chung">
+                            <group string="Liên hệ">
+                                <field name="phone"/>
+                                <field name="email"/>
+                            </group>
+                            <group string="Phân công">
+                                <field name="nhanvien_id"/>
+                            </group>
+                        </group>
+
+                        <!-- ── KHU VỰC B: Mô tả chi tiết ── -->
+                        <notebook>
+                            <page string="Mô tả chi tiết">
+                                <field name="mo_ta_chi_tiet" placeholder="Nhập các thông tin chi tiết về khách hàng hoặc cơ hội này..."/>
+                            </page>
+                        </notebook>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             KANBAN VIEW — phễu CRM theo status (Admin/CSKH kéo thả)
+        ============================================================ -->
+        <record id="view_quanly_khachhang_kanban" model="ir.ui.view">
+            <field name="name">quanly_khachhang.kanban</field>
+            <field name="model">quanly_khachhang</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="status" class="o_kanban_small_column"
+                        quick_create="false">
+                    <field name="ma_khach_hang"/>
+                    <field name="name"/>
+                    <field name="nhanvien_id"/>
+                    <field name="status"/>
+                    <field name="phone"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_record">
+                                <div class="oe_kanban_content">
+                                    <div class="o_kanban_record_top">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title">
+                                                <field name="name"/>
+                                            </strong>
+                                            <small class="o_kanban_record_subtitle text-muted">
+                                                <field name="ma_khach_hang"/>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <div t-if="record.nhanvien_id.value">
+                                            <i class="fa fa-user-o mr-1"/>
+                                            <field name="nhanvien_id"/>
+                                        </div>
+                                        <div t-if="record.phone.value">
+                                            <i class="fa fa-phone mr-1"/>
+                                            <field name="phone"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             TREE VIEW
+        ============================================================ -->
+        <record id="view_quanly_khachhang_tree" model="ir.ui.view">
+            <field name="name">quanly_khachhang.tree</field>
+            <field name="model">quanly_khachhang</field>
+            <field name="arch" type="xml">
+                <tree string="Danh sách Khách hàng"
+                      decoration-success="state == 'done'"
+                      decoration-danger="state == 'cancel'"
+                      decoration-info="state == 'draft'">
+                    <field name="ma_khach_hang"/>
+                    <field name="name"/>
+                    <field name="phone"/>
+                    <field name="email"/>
+                    <field name="nhanvien_id"/>
+                    <field name="state" widget="badge"
+                           decoration-success="state == 'done'"
+                           decoration-danger="state == 'cancel'"
+                           decoration-info="state == 'draft'"/>
+                    <field name="status"
+                           decoration-info="status == 'new'"
+                           decoration-warning="status == 'hot'"
+                           decoration-success="status == 'won'"
+                           decoration-danger="status == 'lost'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             SEARCH VIEW
+        ============================================================ -->
+        <record id="view_quanly_khachhang_search" model="ir.ui.view">
+            <field name="name">quanly_khachhang.search</field>
+            <field name="model">quanly_khachhang</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm Khách hàng">
+                    <field name="ma_khach_hang" string="Mã KH"/>
+                    <field name="name" string="Tên khách hàng / Cơ hội"/>
+                    <field name="phone" string="Số điện thoại"/>
+                    <field name="email" string="Email"/>
+                    <field name="nhanvien_id" string="Nhân viên phụ trách"/>
+                    <separator/>
+                    <filter name="filter_new"  string="Mới tiếp cận"      domain="[('status','=','new')]"/>
+                    <filter name="filter_hot"  string="Tiềm năng lớn"     domain="[('status','=','hot')]"/>
+                    <filter name="filter_won"  string="Đã chốt hợp đồng"  domain="[('status','=','won')]"/>
+                    <filter name="filter_lost" string="Thất bại"           domain="[('status','=','lost')]"/>
+                    <group expand="0" string="Nhóm theo">
+                        <filter name="group_by_status"   string="Trạng thái"          context="{'group_by': 'status'}"/>
+                        <filter name="group_by_nhanvien" string="Nhân viên phụ trách" context="{'group_by': 'nhanvien_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- ============================================================
+             WINDOW ACTION — Kanban là view mặc định (phễu CRM)
+        ============================================================ -->
+        <record id="action_quanly_khachhang" model="ir.actions.act_window">
+            <field name="name">Danh sách Khách hàng</field>
+            <field name="res_model">quanly_khachhang</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="search_view_id" ref="view_quanly_khachhang_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Chưa có khách hàng nào! Hãy thêm mới.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

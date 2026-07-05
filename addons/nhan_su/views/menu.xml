@@ -1,10 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
+
+        <!-- ============================================================
+             SERVER ACTION: Mở hồ sơ nhân sự của chính người dùng đang đăng nhập.
+             Logic: Tìm bản ghi nhan_vien có tai_khoan_id == user hiện tại.
+             Nếu tìm thấy → mở form của bản ghi đó.
+             Nếu không tìm thấy → mở list rỗng (thông báo ngầm chưa có hồ sơ).
+        ============================================================ -->
+        <record id="action_my_profile_dashboard" model="ir.actions.server">
+            <field name="name">Thông tin cá nhân của tôi</field>
+            <field name="model_id" ref="nhan_su.model_nhan_vien"/>
+            <field name="binding_model_id" ref="nhan_su.model_nhan_vien"/>
+            <field name="state">code</field>
+            <field name="code">
+nhan_vien = env['nhan_vien'].search([('tai_khoan_id', '=', env.user.id)], limit=1)
+if nhan_vien:
+    view_id = env.ref('nhan_su.view_nhan_vien_profile_dashboard_form').id
+    action = {
+        'type': 'ir.actions.act_window',
+        'name': 'Thông tin cá nhân &amp; KPI',
+        'res_model': 'nhan_vien',
+        'view_mode': 'form',
+        'res_id': nhan_vien.id,
+        'views': [(view_id, 'form')],
+        'target': 'current',
+    }
+else:
+    action = {
+        'type': 'ir.actions.act_window',
+        'name': 'Thông tin cá nhân &amp; KPI',
+        'res_model': 'nhan_vien',
+        'view_mode': 'form',
+        'target': 'current',
+    }
+            </field>
+        </record>
+
+        <!-- ============================================================
+             MENU GỐC QLNS: Chỉ Admin mới thấy module Nhân sự
+        ============================================================ -->
         <menuitem
             id="menu_root"
-            name="QLNS"
-            sequence="0"/>
+            name="Quản lý nhân sự"
+            sequence="2"
+            groups="nhan_su.group_btl_admin"/>
+
+        <!-- ============================================================
+             MENU "THÔNG TIN CÁ NHÂN": Hiển thị cho cả 3 vai trò (Admin, CSKH, KT)
+             sequence="1" → nằm đầu tiên trên thanh menu chính bên trái
+        ============================================================ -->
+        <menuitem
+            id="menu_thongtin_canhan_root"
+            name="Thông tin cá nhân"
+            action="action_my_profile_dashboard"
+            sequence="0"
+            groups="nhan_su.group_btl_admin,nhan_su.group_btl_cskh,nhan_su.group_btl_kythuat"/>
           
         <menuitem name="Quản lý nhân viên" 
             id="menu_nhan_vien" 
@@ -36,6 +87,12 @@
             parent="menu_danh_muc_chung" 
             sequence="3"
             action="action_chung_chi_bang_cap"
+        />
+        <menuitem name="Danh mục đội nhóm" 
+            id="menu_nhan_su_nhom" 
+            parent="menu_danh_muc_chung" 
+            sequence="4"
+            action="action_danh_muc_nhom"
         />
         <menuitem name="Lịch sử công tác" 
             id="menu_lich_su_cong_tac" 

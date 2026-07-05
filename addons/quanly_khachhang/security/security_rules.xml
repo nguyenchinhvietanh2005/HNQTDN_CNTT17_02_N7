@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ============================================================
+             RECORD RULES cho model quanly_khachhang
+             Mục đích: phân quyền dữ liệu theo vai trò
+        ============================================================ -->
+
+        <!--
+            Rule 1 — Trưởng phòng (group_btl_cskh): Xem và thao tác toàn bộ khách hàng.
+            Domain: [(1, '=', 1)] → luôn True, không giới hạn.
+            Áp dụng: nhan_su.group_btl_cskh (Trưởng phòng)
+        -->
+        <record id="rule_khachhang_nhan_vien" model="ir.rule">
+            <field name="name">Khách hàng: Xem toàn bộ (Trưởng phòng)</field>
+            <field name="model_id" ref="model_quanly_khachhang"/>
+            <field name="groups" eval="[(4, ref('nhan_su.group_btl_cskh'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!--
+            Rule 2 — Quản trị viên (ERP Manager): xem toàn bộ dữ liệu không giới hạn.
+            Domain: [(1, '=', 1)] → luôn True
+            Áp dụng: base.group_erp_manager
+            LƯU Ý: Rule của group_erp_manager sẽ override rule của group_user
+            vì Odoo dùng logic OR giữa các rule của các group khác nhau.
+        -->
+        <record id="rule_khachhang_admin" model="ir.rule">
+            <field name="name">Khách hàng: Xem toàn bộ (Admin/ERP Manager)</field>
+            <field name="model_id" ref="model_quanly_khachhang"/>
+            <field name="groups" eval="[(4, ref('nhan_su.group_btl_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+    </data>
+</odoo>
