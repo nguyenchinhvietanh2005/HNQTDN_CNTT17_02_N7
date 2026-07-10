@@ -34,6 +34,7 @@
                         </notebook>
                         <group string="Thống kê KPI">
                             <field name="so_cong_viec_da_xong"/>
+                            <field name="so_khach_hang_chot"/>
                             <field name="so_cong_viec_chua_xong"/>
                             <field name="ty_le_hoan_thanh" widget="percentage"/>
                             <field name="tong_diem_kpi"/>
@@ -63,6 +64,7 @@
                     <field name="nhom_id"/>
                     <field name="tai_khoan_id"/>
                     <field name="so_cong_viec_da_xong"/>
+                    <field name="so_khach_hang_chot"/>
                     <field name="so_cong_viec_chua_xong"/>
                     <field name="ty_le_hoan_thanh"/>
                     <field name="tong_diem_kpi"/>
@@ -84,10 +86,35 @@
             </field>
         </record>
 
+        <record id="view_nhan_vien_pivot" model="ir.ui.view">
+            <field name="name">nhan_vien.pivot</field>
+            <field name="model">nhan_vien</field>
+            <field name="arch" type="xml">
+                <pivot string="Báo cáo Tổng hợp Năng lực KPI">
+                    <field name="chuc_vu_id" type="row"/>
+                    <field name="ho_va_ten" type="row"/>
+                    <field name="tong_diem_kpi" type="measure"/>
+                    <field name="so_khach_hang_chot" type="measure"/>
+                    <field name="so_cong_viec_da_xong" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="view_nhan_vien_graph" model="ir.ui.view">
+            <field name="name">nhan_vien.graph</field>
+            <field name="model">nhan_vien</field>
+            <field name="arch" type="xml">
+                <graph string="Biểu đồ Năng lực KPI" type="bar">
+                    <field name="ho_va_ten"/>
+                    <field name="tong_diem_kpi" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
         <record id="action_nhan_vien" model="ir.actions.act_window">
             <field name="name">Nhân viên</field>
             <field name="res_model">nhan_vien</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot,graph</field>
             <field name="search_view_id" ref = "nhan_vien_search"/>
         </record>
 
@@ -133,13 +160,19 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="row text-center">
-                                                <div class="col-md-6 border-right">
+                                                <div class="col-md-4 border-right">
                                                     <h1 class="text-success display-4 font-weight-bold mb-0">
                                                         <field name="so_cong_viec_da_xong" readonly="1"/>
                                                     </h1>
                                                     <span class="text-muted text-uppercase" style="font-size: 0.9em;">Việc đã xong</span>
                                                 </div>
-                                                <div class="col-md-6">
+                                                <div class="col-md-4 border-right">
+                                                    <h1 class="text-info display-4 font-weight-bold mb-0">
+                                                        <field name="so_khach_hang_chot" readonly="1"/>
+                                                    </h1>
+                                                    <span class="text-muted text-uppercase" style="font-size: 0.9em;">KH đã chốt</span>
+                                                </div>
+                                                <div class="col-md-4">
                                                     <h1 class="text-danger display-4 font-weight-bold mb-0">
                                                         <field name="so_cong_viec_chua_xong" readonly="1"/>
                                                     </h1>

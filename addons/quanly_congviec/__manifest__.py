@@ -11,14 +11,27 @@
     'category': 'Project',
     'version': '1.0',
     'license': 'LGPL-3',
-    'depends': ['base', 'nhan_su', 'quanly_khachhang'],
+    'depends': ['base', 'nhan_su', 'quanly_khachhang', 'web'],
     'data': [
         'data/sequence.xml',
         'security/ir.model.access.csv',
         'views/congviec.xml',
         'views/menu.xml',
         'views/dashboard.xml',
+        'views/dashboard_thong_ke_action.xml',  # Client Action + Menuitem mới
     ],
+    'assets': {
+        'web.assets_backend': [
+            'quanly_congviec/static/src/css/dashboard.css',
+            'quanly_congviec/static/src/js/dashboard.js',
+            'quanly_congviec/static/src/js/global_theme.js',
+            'quanly_congviec/static/src/js/pivot_extension.js',
+            'quanly_congviec/static/src/scss/modern_theme.scss',
+        ],
+        'web.assets_qweb': [
+            'quanly_congviec/static/src/xml/dashboard_template.xml',
+        ],
+    },
     'demo': [],
     'installable': True,
     'application': True,

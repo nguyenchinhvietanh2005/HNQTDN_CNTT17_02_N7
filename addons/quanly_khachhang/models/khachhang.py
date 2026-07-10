@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api
-
+from odoo.exceptions import ValidationError
 
 class QuanLyKhachHang(models.Model):
     _name = 'quanly_khachhang'
@@ -46,6 +46,19 @@ class QuanLyKhachHang(models.Model):
         required=True,
         ondelete='restrict',
     )
+
+    @api.constrains('nhanvien_id')
+    def _check_nhanvien_id_permission(self):
+        is_truong_nhom = self.env.user.has_group('nhan_su.group_btl_cskh')
+        is_admin_user = self.env.user.has_group('nhan_su.group_btl_admin')
+        
+        if is_truong_nhom and not is_admin_user:
+            admin_group = self.env.ref('nhan_su.group_btl_admin', raise_if_not_found=False)
+            if admin_group:
+                for rec in self:
+                    if rec.nhanvien_id and rec.nhanvien_id.tai_khoan_id:
+                        if rec.nhanvien_id.tai_khoan_id in admin_group.users:
+                            raise ValidationError("Trưởng nhóm không được phép chọn người thực hiện là Admin.")
 
     # --- Khu vực B: Cổng nhập tương tác ---
     ghi_nhan_tuong_tac = fields.Char(string='Ghi nhận tương tác')

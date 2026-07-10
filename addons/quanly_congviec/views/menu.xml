@@ -13,7 +13,7 @@
              VIỆC CỦA TÔI (SẮP TỚI HẠN)
              ============================================== -->
         <record id="action_my_upcoming_tasks" model="ir.actions.act_window">
-            <field name="name">Việc của tôi (Sắp tới hạn)</field>
+            <field name="name">Việc của tôi</field>
             <field name="res_model">quanly_congviec</field>
             <field name="view_mode">kanban,tree,form</field>
             <field name="domain">[('nhanvien_id.tai_khoan_id', '=', uid), ('state', '!=', 'done')]</field>
@@ -21,7 +21,7 @@
 
         <menuitem
             id="menu_my_upcoming_tasks"
-            name="Việc của tôi (Sắp tới hạn)"
+            name="Việc của tôi"
             parent="menu_quanly_congviec_root"
             action="action_my_upcoming_tasks"
             sequence="1"
@@ -63,12 +63,30 @@
             action="action_quanly_congviec"/> -->
 
         <!-- =========================================================
+             PIVOT VIEW: TỔNG HỢP CÔNG VIỆC THEO KHÁCH HÀNG
+        ========================================================= -->
+        <record id="view_congviec_pivot_khachhang" model="ir.ui.view">
+            <field name="name">congviec.pivot.khachhang</field>
+            <field name="model">quanly_congviec</field>
+            <field name="arch" type="xml">
+                <pivot string="Phân tích Công việc theo Khách hàng" disable_linking="True">
+                    <!-- Trục dọc: Khách hàng -->
+                    <field name="khachhang_id" type="row"/>
+                    <!-- Trục ngang: Trạng thái -->
+                    <field name="state" type="col"/>
+                    <!-- Đo lường: Điểm KPI -->
+                    <field name="diem_kpi" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <!-- =========================================================
              WINDOW ACTION: TỔNG HỢP CÔNG VIỆC DỰ ÁN
         ========================================================= -->
         <record id="action_tonghop_congviec_duan" model="ir.actions.act_window">
             <field name="name">Tổng hợp Công việc Dự án</field>
             <field name="res_model">quanly_congviec</field>
-            <field name="view_mode">tree,form,kanban</field>
+            <field name="view_mode">pivot,graph,tree</field>
             <field name="context">{'group_by': 'khachhang_id'}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">

@@ -118,6 +118,10 @@ class NhanVien(models.Model):
         string='Tỷ lệ hoàn thành (%)',
         compute='_compute_kpi_cong_viec'
     )
+    so_khach_hang_chot = fields.Integer(
+        string='Số Dự án/KH chốt',
+        compute='_compute_kpi_cong_viec'
+    )
     tong_diem_kpi = fields.Float(
         string='Tổng điểm KPI',
         compute='_compute_kpi_cong_viec'
@@ -128,7 +132,9 @@ class NhanVien(models.Model):
         for rec in self:
             da_xong = 0
             chua_xong = 0
-            tong_diem = 0.0
+            tong_diem_tasks = 0.0
+            kh_done = 0
+            diem_thuong_kh = 0.0
 
             if 'quanly_congviec' in self.env:
                 # Dùng search() để lấy các record đã hoàn thành và tính tổng KPI
@@ -137,16 +143,24 @@ class NhanVien(models.Model):
                     ('state', '=', 'done')
                 ])
                 da_xong = len(tasks_done)
-                tong_diem = sum(tasks_done.mapped('diem_kpi'))
+                tong_diem_tasks = sum(tasks_done.mapped('diem_kpi'))
 
                 chua_xong = self.env['quanly_congviec'].search_count([
                     ('nhanvien_id', '=', rec.id),
                     ('state', 'in', ['todo', 'doing', 'pending'])
                 ])
 
+            if 'quanly_khachhang' in self.env:
+                kh_done = self.env['quanly_khachhang'].search_count([
+                    ('nhanvien_id', '=', rec.id),
+                    ('state', '=', 'done')
+                ])
+                diem_thuong_kh = kh_done * 5.0  # Mỗi dự án hoàn thành được cộng 5.0 điểm
+
             rec.so_cong_viec_da_xong = da_xong
             rec.so_cong_viec_chua_xong = chua_xong
-            rec.tong_diem_kpi = tong_diem
+            rec.so_khach_hang_chot = kh_done
+            rec.tong_diem_kpi = tong_diem_tasks + diem_thuong_kh
 
             total = da_xong + chua_xong
             rec.ty_le_hoan_thanh = (da_xong / total * 100) if total > 0 else 0.0

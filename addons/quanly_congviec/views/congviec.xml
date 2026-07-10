@@ -54,9 +54,9 @@
             <field name="model">quanly_congviec</field>
             <field name="arch" type="xml">
                 <tree string="Danh sách Công việc"
-                      decoration-success="trangthai_duan == 'done' or state == 'done'"
-                      decoration-danger="trangthai_duan == 'cancel' or state == 'cancel'"
-                      decoration-info="trangthai_duan == 'draft'">
+                      decoration-success="state == 'done'"
+                      decoration-info="state in ('doing', 'pending')"
+                      decoration-danger="state == 'cancel' or (state != 'done' and deadline &lt; current_date)">
                     <field name="ma_cong_viec"/>
                     <field name="name"/>
                     <field name="khachhang_id"/>
@@ -89,19 +89,21 @@
                     <field name="deadline"/>
                     <field name="state"/>
                     <field name="diem_kpi"/>
+                    <field name="is_overdue"/>
                     <templates>
                         <t t-name="kanban-box">
-                            <div class="oe_kanban_global_click o_kanban_record">
+                            <div t-attf-class="oe_kanban_global_click o_kanban_record state-cv-#{record.state.raw_value} #{record.is_overdue.raw_value ? 'border-danger' : ''}">
                                 <div class="oe_kanban_content">
                                     <div class="o_kanban_record_title">
-                                        <strong>
+                                        <strong t-attf-class="#{record.is_overdue.raw_value ? 'text-danger' : ''}">
                                             <field name="name"/>
                                         </strong>
+                                        <span t-if="record.is_overdue.raw_value" class="badge badge-danger ml-2" style="font-size: 10px;">Quá hạn</span>
                                         <div class="text-muted">
                                             <field name="ma_cong_viec"/>
                                         </div>
                                     </div>
-                                    <div class="o_kanban_record_body">
+                                    <div t-attf-class="o_kanban_record_body #{record.is_overdue.raw_value ? 'text-danger' : ''}">
                                         <div t-if="record.khachhang_id.value">
                                             <i class="fa fa-user-o"/> <field name="khachhang_id"/>
                                         </div>
@@ -183,6 +185,7 @@
             <field name="res_model">quanly_congviec</field>
             <field name="view_mode">tree,kanban,form</field>
             <field name="search_view_id" ref="view_quanly_congviec_search"/>
+            <field name="context">{'search_default_group_by_khachhang': 1}</field>
             <field name="help" type="html">
                 <p class="o_view_nocontent_smiling_face">
                     Chưa có công việc nào. Hãy tạo đầu việc đầu tiên!

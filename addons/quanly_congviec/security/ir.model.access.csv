@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_quanly_congviec_user,quanly_congviec.quanly_congviec.user,model_quanly_congviec,base.group_user,1,1,1,1
 access_quanly_congviec_cskh,quanly_congviec.quanly_congviec.cskh,model_quanly_congviec,nhan_su.group_btl_cskh,1,1,1,1
+access_dashboard_thong_ke_user,quanly_congviec.dashboard.thong_ke.user,model_dashboard_thong_ke,base.group_user,1,1,1,1

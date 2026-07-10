@@ -42,6 +42,10 @@ class QuanLyCongViec(models.Model):
         default='todo',
         required=True,
     )
+    is_overdue = fields.Boolean(
+        string='Quá hạn',
+        compute='_compute_is_overdue',
+    )
     khachhang_id = fields.Many2one(
         comodel_name='quanly_khachhang',
         string='Thuộc khách hàng',
@@ -53,6 +57,28 @@ class QuanLyCongViec(models.Model):
         required=False,
         ondelete='restrict',
     )
+
+    @api.constrains('nhanvien_id')
+    def _check_nhanvien_id_permission(self):
+        is_truong_nhom = self.env.user.has_group('nhan_su.group_btl_cskh')
+        is_admin_user = self.env.user.has_group('nhan_su.group_btl_admin')
+        for record in self:
+            if not is_truong_nhom and not is_admin_user:
+                if record.nhanvien_id and record.nhanvien_id.tai_khoan_id != self.env.user:
+                    raise ValidationError("Bạn chỉ được chọn chính mình làm người thực hiện.")
+            elif is_truong_nhom and not is_admin_user:
+                if record.nhanvien_id and record.nhanvien_id.tai_khoan_id.has_group('nhan_su.group_btl_admin'):
+                    raise ValidationError("Trưởng phòng không được phép chọn người thực hiện là Admin.")
+
+    @api.depends('deadline', 'state')
+    def _compute_is_overdue(self):
+        today = fields.Date.today()
+        for record in self:
+            if record.deadline and record.state not in ['done', 'cancel'] and record.deadline < today:
+                record.is_overdue = True
+            else:
+                record.is_overdue = False
+
     bo_phan_ho_tro_id = fields.Many2one(
         comodel_name='don_vi',
         string='Bộ phận hỗ trợ',

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    QWeb Template: DashboardThongKe
+    Module: quanly_congviec
+    File:   static/src/xml/dashboard_template.xml
+    Mô tả:  Template giao diện Dashboard Báo cáo Thống kê
+            được render bởi JS Widget (AbstractAction).
+-->
+<templates>
+    <t t-name="DashboardThongKe">
+        <div class="o_dashboard_thong_ke">
+
+            <!-- ════════════════════════════════════════════
+                 HEADER
+            ════════════════════════════════════════════ -->
+            <div class="o_dashboard_header d-flex align-items-center justify-content-between">
+                <div>
+                    <h2>
+                        <i class="fa fa-bar-chart mr-2" style="color:#7c3aed;"/>
+                        Báo cáo Thống kê
+                    </h2>
+                    <span class="o_dashboard_subtitle">
+                        Tổng quan hoạt động hệ thống quản lý công việc
+                    </span>
+                </div>
+                <div>
+                    <!-- FIX: Bỏ t-on-click="onRefresh" — handler đã bind qua events hash trong JS -->
+                    <button id="btn_refresh_dashboard"
+                            class="btn btn-sm btn-outline-secondary">
+                        <i class="fa fa-refresh mr-1"/>Làm mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════════════════
+                 TOP BAR: 3 thẻ Tổng quan
+            ════════════════════════════════════════════ -->
+            <p class="o_section_title">Tổng quan hệ thống</p>
+            <div class="row g-3 mb-0">
+
+                <!-- Thẻ 1: Tổng Nhân viên (màu cam) -->
+                <div class="col-12 col-md-4">
+                    <div id="card_tong_nhanvien" class="o_stat_card o_card_orange shadow-sm rounded">
+                        <div class="o_stat_icon">
+                            <i class="fa fa-users" style="color:#fff;"/>
+                        </div>
+                        <div class="o_stat_body">
+                            <div class="o_stat_label">Tổng Nhân viên</div>
+                            <div class="o_stat_value" id="val_tong_nhanvien">--</div>
+                        </div>
+                        <span class="o_stat_badge">Nội bộ</span>
+                    </div>
+                </div>
+
+                <!-- Thẻ 2: Tổng Dự án / KH (màu tím) -->
+                <div class="col-12 col-md-4">
+                    <div id="card_tong_duan" class="o_stat_card o_card_purple shadow-sm rounded">
+                        <div class="o_stat_icon">
+                            <i class="fa fa-briefcase" style="color:#fff;"/>
+                        </div>
+                        <div class="o_stat_body">
+                            <div class="o_stat_label">Tổng Dự án / KH</div>
+                            <div class="o_stat_value" id="val_tong_duan">--</div>
+                        </div>
+                        <span class="o_stat_badge">Khách hàng</span>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3: Tổng Công việc (màu hồng) -->
+                <div class="col-12 col-md-4">
+                    <div id="card_tong_congviec" class="o_stat_card o_card_pink shadow-sm rounded">
+                        <div class="o_stat_icon">
+                            <i class="fa fa-tasks" style="color:#fff;"/>
+                        </div>
+                        <div class="o_stat_body">
+                            <div class="o_stat_label">Tổng Công việc</div>
+                            <div class="o_stat_value" id="val_tong_congviec">--</div>
+                        </div>
+                        <span class="o_stat_badge">Task</span>
+                    </div>
+                </div>
+
+            </div><!-- /row top-bar -->
+
+            <!-- ════════════════════════════════════════════
+                 MIDDLE BAR: 4 thẻ Trạng thái Dự án
+            ════════════════════════════════════════════ -->
+            <div class="o_row_du_an">
+                <p class="o_section_title">Trạng thái Dự án / Khách hàng</p>
+                <div class="row g-3">
+
+                    <!-- Hoàn thành (Xanh lá) -->
+                    <div class="col-6 col-md-3">
+                        <div id="card_duan_done" class="o_stat_card o_card_green shadow-sm rounded">
+                            <div class="o_stat_icon">
+                                <i class="fa fa-check-circle" style="color:#fff;"/>
+                            </div>
+                            <div class="o_stat_body">
+                                <div class="o_stat_label">Hoàn thành</div>
+                                <div class="o_stat_value" id="val_duan_done">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Đang triển khai (Xanh dương) -->
+                    <div class="col-6 col-md-3">
+                        <div id="card_duan_inprogress" class="o_stat_card o_card_blue shadow-sm rounded">
+                            <div class="o_stat_icon">
+                                <i class="fa fa-spinner" style="color:#fff;"/>
+                            </div>
+                            <div class="o_stat_body">
+                                <div class="o_stat_label">Đang triển khai</div>
+                                <div class="o_stat_value" id="val_duan_inprogress">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mới tiếp cận (Vàng) -->
+                    <div class="col-6 col-md-3">
+                        <div id="card_duan_draft" class="o_stat_card o_card_yellow shadow-sm rounded">
+                            <div class="o_stat_icon">
+                                <i class="fa fa-star-o" style="color:#fff;"/>
+                            </div>
+                            <div class="o_stat_body">
+                                <div class="o_stat_label">Mới tiếp cận</div>
+                                <div class="o_stat_value" id="val_duan_draft">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Đã hủy (Đỏ) -->
+                    <div class="col-6 col-md-3">
+                        <div id="card_duan_cancel" class="o_stat_card o_card_red shadow-sm rounded">
+                            <div class="o_stat_icon">
+                                <i class="fa fa-ban" style="color:#fff;"/>
+                            </div>
+                            <div class="o_stat_body">
+                                <div class="o_stat_label">Đã hủy</div>
+                                <div class="o_stat_value" id="val_duan_cancel">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div><!-- /row middle-bar -->
+
+            <!-- ════════════════════════════════════════════
+                 BOTTOM: Biểu đồ + Danh sách tiến độ Dự án
+            ════════════════════════════════════════════ -->
+            <div class="o_chart_section">
+                <p class="o_section_title">Phân tích Dữ liệu chi tiết</p>
+
+                <div class="row g-4">
+
+                    <!-- CỘT 1: BIỂU ĐỒ DONUT (Bên trái) -->
+                    <div class="col-12 col-md-6">
+                        <div class="o_chart_card shadow-sm" style="height: 100%;">
+                            <div class="o_chart_title">
+                                <i class="fa fa-pie-chart mr-2" style="color:#7c3aed;"/>
+                                Biểu đồ Tỷ lệ Công việc
+                            </div>
+                            <div class="o_chart_desc">
+                                Thống kê phân bổ trạng thái tất cả công việc trong hệ thống
+                            </div>
+
+                            <!-- BẮT BUỘC: div bọc ngoài có position:relative và
+                                 chiều cao cố định để Chart.js không bị phình to vỡ màn hình -->
+                            <div class="d-flex justify-content-center align-items-center" style="position: relative; height: 300px; width: 100%;">
+                                <!-- FIX: Dùng thẻ đóng tường minh để trình duyệt parse đúng HTMLCanvasElement -->
+                                <canvas id="chart_congviec"></canvas>
+                            </div>
+
+                            <!-- Legend inject bởi JS -->
+                            <div class="o_chart_legend mt-3" id="chart_legend_congviec"/>
+                        </div>
+                    </div>
+
+                    <!-- CỘT 2: DANH SÁCH TIẾN ĐỘ DỰ ÁN (Bên phải) -->
+                    <div class="col-12 col-md-6">
+                        <div class="o_chart_card shadow-sm" style="height: 100%;">
+                            <div class="o_chart_title">
+                                <i class="fa fa-list-ol mr-2" style="color:#2563eb;"/>
+                                Tiến độ Dự án / Khách hàng
+                            </div>
+                            <div class="o_chart_desc">
+                                Tỷ lệ hoàn thành công việc theo từng dự án (ưu tiên đang triển khai)
+                            </div>
+
+                            <!-- JS (_renderProjectList) sẽ inject nội dung vào đây sau khi RPC thành công.
+                                 KHÔNG đặt spinner tĩnh ở đây vì JS sẽ .empty() container trước khi inject -->
+                            <div id="project_progress_list"
+                                 style="max-height: 300px; overflow-y: auto;">
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /row 2-col -->
+            </div><!-- /chart section -->
+
+
+            <!-- ════════════════════════════════════════════
+                 FOOTER
+            ════════════════════════════════════════════ -->
+            <div class="o_dashboard_footer">
+                <i class="fa fa-clock-o mr-1"/>
+                Dữ liệu cập nhật lúc: <span id="dashboard_updated_at">--</span>
+            </div>
+
+        </div><!-- /o_dashboard_thong_ke -->
+    </t>
+</templates>

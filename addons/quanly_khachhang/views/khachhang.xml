@@ -58,16 +58,17 @@
             <field name="name">quanly_khachhang.kanban</field>
             <field name="model">quanly_khachhang</field>
             <field name="arch" type="xml">
-                <kanban default_group_by="status" class="o_kanban_small_column"
+                <kanban default_group_by="state" class="o_kanban_small_column"
                         quick_create="false">
                     <field name="ma_khach_hang"/>
                     <field name="name"/>
                     <field name="nhanvien_id"/>
                     <field name="status"/>
                     <field name="phone"/>
+                    <field name="state"/>
                     <templates>
                         <t t-name="kanban-box">
-                            <div class="oe_kanban_global_click o_kanban_record">
+                            <div t-attf-class="oe_kanban_global_click o_kanban_record state-kh-#{record.state.raw_value}">
                                 <div class="oe_kanban_content">
                                     <div class="o_kanban_record_top">
                                         <div class="o_kanban_record_headings">
@@ -140,12 +141,12 @@
                     <field name="email" string="Email"/>
                     <field name="nhanvien_id" string="Nhân viên phụ trách"/>
                     <separator/>
-                    <filter name="filter_new"  string="Mới tiếp cận"      domain="[('status','=','new')]"/>
-                    <filter name="filter_hot"  string="Tiềm năng lớn"     domain="[('status','=','hot')]"/>
-                    <filter name="filter_won"  string="Đã chốt hợp đồng"  domain="[('status','=','won')]"/>
-                    <filter name="filter_lost" string="Thất bại"           domain="[('status','=','lost')]"/>
+                    <filter name="filter_draft"  string="Mới tiếp cận"      domain="[('state','=','draft')]"/>
+                    <filter name="filter_in_progress"  string="Đang triển khai"     domain="[('state','=','in_progress')]"/>
+                    <filter name="filter_done"  string="Hoàn thành"  domain="[('state','=','done')]"/>
+                    <filter name="filter_cancel" string="Đã hủy"           domain="[('state','=','cancel')]"/>
                     <group expand="0" string="Nhóm theo">
-                        <filter name="group_by_status"   string="Trạng thái"          context="{'group_by': 'status'}"/>
+                        <filter name="group_by_state"   string="Trạng thái"          context="{'group_by': 'state'}"/>
                         <filter name="group_by_nhanvien" string="Nhân viên phụ trách" context="{'group_by': 'nhanvien_id'}"/>
                     </group>
                 </search>
